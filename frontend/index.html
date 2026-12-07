@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family: sans-serif; max-width: 600px; margin: 40px auto;">
+  <h2>AI Concept Explainer</h2>
+  <textarea id="q" rows="3" style="width: 100%;" placeholder="Paste a topic or error..."></textarea>
+  <button onclick="sendQuestion()" style="margin-top: 10px; padding: 8px 16px;">Ask AI</button>
+  <pre id="out" style="white-space: pre-wrap; background: #f4f4f4; padding: 12px; margin-top: 16px;"></pre>
+
+  <script>
+    const API_URL = "https://ai-mini-app-2.onrender.com";
+
+    async function sendQuestion() {
+      const question = document.getElementById("q").value;
+      const out = document.getElementById("out");
+      out.innerText = "Thinking... (first request may take ~45s to wake Render)";
+
+      try {
+        const res = await fetch(`${API_URL}/ask`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          out.innerText = "Server Error: " + JSON.stringify(data);
+          return;
+        }
+        out.innerText = data.answer;
+      } catch (err) {
+        out.innerText = "Network Error: " + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
